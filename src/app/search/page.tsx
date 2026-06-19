@@ -23,70 +23,58 @@ function SearchResultsContent() {
   const query = searchParams.get("q") || "";
   const [results, setResults] = useState<SearchResult[]>([]);
   const [isLoading, setIsLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
   const [searchTime, setSearchTime] = useState(0);
 
   useEffect(() => {
-    if (!query) return;
+    if (!query) {
+      setIsLoading(false);
+      return;
+    }
+
+    const abortController = new AbortController();
 
     const performSearch = async () => {
       setIsLoading(true);
-      const startTime = Date.now();
+      setError(null);
 
-      // Simulate API call with mock data
-      await new Promise(resolve => setTimeout(resolve, 1500));
+      try {
+        const response = await fetch(
+          `/api/search?q=${encodeURIComponent(query)}`,
+          { signal: abortController.signal }
+        );
 
-      const mockResults: SearchResult[] = [
-        {
-          id: "1",
-          title: `${query} - Exploring the Connection`,
-          url: "https://example.com/connection",
-          snippet: `Discover how ${query} relates to modern trends and innovative applications. This combination reveals unique insights into the intersection of these concepts.`,
-          relevance: 0.95,
-          category: "Analysis"
-        },
-        {
-          id: "2", 
-          title: `${query} in Contemporary Context`,
-          url: "https://example.com/contemporary",
-          snippet: `The intersection of ${query} represents a growing trend in creative industries and technological innovation, offering new perspectives on traditional approaches.`,
-          relevance: 0.88,
-          category: "Trend"
-        },
-        {
-          id: "3",
-          title: `${query} - A New Perspective`,
-          url: "https://example.com/perspective", 
-          snippet: `How ${query} challenges traditional boundaries and creates new opportunities for exploration and discovery across various domains.`,
-          relevance: 0.82,
-          category: "Innovation"
-        },
-        {
-          id: "4",
-          title: `${query} Applications and Use Cases`,
-          url: "https://example.com/applications",
-          snippet: `Practical applications of ${query} across various industries and domains, from technology to creative arts and beyond.`,
-          relevance: 0.78,
-          category: "Applications"
-        },
-        {
-          id: "5",
-          title: `${query} - Future Implications`,
-          url: "https://example.com/future",
-          snippet: `Exploring the future implications of ${query} and how this combination might shape upcoming trends and developments.`,
-          relevance: 0.75,
-          category: "Future"
+        if (!response.ok) {
+          const body = await response.json().catch(() => null);
+          throw new Error(
+            body?.error ?? `Search request failed (status ${response.status})`
+          );
         }
-      ];
 
-      setResults(mockResults);
-      setSearchTime(Date.now() - startTime);
-      setIsLoading(false);
+        const data = await response.json();
+        setResults(data.results ?? []);
+        setSearchTime(data.searchTime ?? 0);
+      } catch (err) {
+        if (abortController.signal.aborted) return;
+        setResults([]);
+        setError(
+          err instanceof Error ? err.message : "An unexpected error occurred"
+        );
+      } finally {
+        if (!abortController.signal.aborted) {
+          setIsLoading(false);
+        }
+      }
     };
 
     performSearch();
+
+    return () => {
+      abortController.abort();
+    };
   }, [query]);
 
-  const words = query.split(" ");
+  const words = query.trim().split(/\s+/).filter(Boolean);
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-slate-50 to-slate-100 dark:from-slate-900 dark:to-slate-800">
@@ -102,13 +90,13 @@ function SearchResultsContent() {
               Search Results
             </h1>
             <Badge variant="outline" className="text-lg px-3 py-1">
-              {words[0]} {words[1]}
+              {words[0] ?? ""} {words[1] ?? ""}
             </Badge>
           </div>
 
-          {!isLoading && (
+          {!isLoading && !error && (
             <p className="text-slate-600 dark:text-slate-400">
-              Found {results.length} results in {searchTime}ms
+              Found {results.length} results in {Math.round(searchTime)}ms
             </p>
           )}
         </div>
@@ -119,14 +107,36 @@ function SearchResultsContent() {
             <CardContent className="p-8 text-center">
               <LoadingSpinner size="lg" className="mb-4" />
               <p className="text-slate-600 dark:text-slate-400">
-                Searching for connections between &ldquo;{words[0]}&rdquo; and &ldquo;{words[1]}&rdquo;...
+                Searching for connections between &ldquo;{words[0] ?? ""}&rdquo; and &ldquo;{words[1] ?? ""}&rdquo;...
               </p>
             </CardContent>
           </Card>
         )}
 
+        {/* Error State */}
+        {!isLoading && error && (
+          <Card className="max-w-2xl mx-auto">
+            <CardContent className="p-8 text-center">
+              <h3 className="text-xl font-semibold text-red-600 dark:text-red-400 mb-4">
+                Something went wrong
+              </h3>
+              <p className="text-slate-600 dark:text-slate-400 mb-6">
+                {error}
+              </p>
+              <div className="flex justify-center gap-4">
+                <Button onClick={() => window.location.reload()}>
+                  Try Again
+                </Button>
+                <Link href="/">
+                  <Button variant="outline">New Search</Button>
+                </Link>
+              </div>
+            </CardContent>
+          </Card>
+        )}
+
         {/* Results */}
-        {!isLoading && results.length > 0 && (
+        {!isLoading && !error && results.length > 0 && (
           <div className="space-y-6 max-w-4xl mx-auto">
             {results.map((result) => (
               <Card key={result.id} className="hover:shadow-lg transition-shadow">
@@ -168,7 +178,7 @@ function SearchResultsContent() {
         )}
 
         {/* No Results */}
-        {!isLoading && results.length === 0 && (
+        {!isLoading && !error && results.length === 0 && (
           <Card className="max-w-2xl mx-auto">
             <CardContent className="p-8 text-center">
               <h3 className="text-xl font-semibold text-slate-800 dark:text-slate-200 mb-4">
@@ -185,7 +195,7 @@ function SearchResultsContent() {
         )}
 
         {/* Related Searches */}
-        {!isLoading && results.length > 0 && (
+        {!isLoading && !error && results.length > 0 && words.length >= 2 && (
           <Card className="max-w-4xl mx-auto mt-8">
             <CardHeader>
               <CardTitle className="text-lg">Related Two-Word Searches</CardTitle>
