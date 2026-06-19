@@ -3,14 +3,23 @@
   "version": "0.1.0",
   "private": true,
   "description": "A minimalist search engine that forces users to think creatively by limiting searches to exactly two words",
-  "keywords": ["search", "minimalist", "creativity", "nextjs", "typescript", "tailwind"],
+  "keywords": [
+    "search",
+    "minimalist",
+    "creativity",
+    "nextjs",
+    "typescript",
+    "tailwind"
+  ],
   "author": "Two Words Team",
   "license": "MIT",
   "scripts": {
     "dev": "next dev --turbopack",
     "build": "next build",
     "start": "next start",
-    "lint": "next lint"
+    "lint": "next lint",
+    "test": "vitest run",
+    "test:coverage": "vitest run --coverage"
   },
   "dependencies": {
     "@radix-ui/react-separator": "^1.1.7",
@@ -26,13 +35,19 @@
   "devDependencies": {
     "@eslint/eslintrc": "^3",
     "@tailwindcss/postcss": "^4",
+    "@testing-library/jest-dom": "^6.9.1",
+    "@testing-library/react": "^16.3.2",
+    "@testing-library/user-event": "^14.6.1",
     "@types/node": "^20",
     "@types/react": "^19",
     "@types/react-dom": "^19",
+    "@vitejs/plugin-react": "^6.0.2",
     "eslint": "^9",
     "eslint-config-next": "15.4.5",
+    "jsdom": "^28.1.0",
     "tailwindcss": "^4",
     "tw-animate-css": "^1.3.6",
-    "typescript": "^5"
+    "typescript": "^5",
+    "vitest": "^4.1.9"
   }
 }
