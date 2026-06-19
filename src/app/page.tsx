@@ -24,11 +24,12 @@ export default function Home() {
     
     setIsSearching(true);
     
-    // Add to search history
-    setSearchHistory(prev => [searchQuery, ...prev.slice(0, 4)]);
-    
-    // Navigate to search results page
-    window.location.href = `/search?q=${encodeURIComponent(searchQuery)}`;
+    try {
+      setSearchHistory(prev => [searchQuery, ...prev.slice(0, 4)]);
+      window.location.href = `/search?q=${encodeURIComponent(searchQuery)}`;
+    } catch {
+      setIsSearching(false);
+    }
   };
 
   const handleKeyPress = (e: React.KeyboardEvent) => {
