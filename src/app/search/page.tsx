@@ -86,7 +86,9 @@ function SearchResultsContent() {
     performSearch();
   }, [query]);
 
-  const words = query.split(" ");
+  const words = query.trim().split(/\s+/);
+  const word1 = words[0] ?? "";
+  const word2 = words[1] ?? "";
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-slate-50 to-slate-100 dark:from-slate-900 dark:to-slate-800">
@@ -102,7 +104,7 @@ function SearchResultsContent() {
               Search Results
             </h1>
             <Badge variant="outline" className="text-lg px-3 py-1">
-              {words[0]} {words[1]}
+              {word1} {word2}
             </Badge>
           </div>
 
@@ -119,7 +121,7 @@ function SearchResultsContent() {
             <CardContent className="p-8 text-center">
               <LoadingSpinner size="lg" className="mb-4" />
               <p className="text-slate-600 dark:text-slate-400">
-                Searching for connections between &ldquo;{words[0]}&rdquo; and &ldquo;{words[1]}&rdquo;...
+                Searching for connections between &ldquo;{word1}&rdquo; and &ldquo;{word2}&rdquo;...
               </p>
             </CardContent>
           </Card>
@@ -193,12 +195,12 @@ function SearchResultsContent() {
             <CardContent>
               <div className="flex flex-wrap gap-2">
                 {[
-                  `${words[0]} innovation`,
-                  `${words[1]} future`,
-                  `creative ${words[0]}`,
-                  `digital ${words[1]}`,
-                  `${words[0]} trends`,
-                  `${words[1]} applications`
+                  `${word1} innovation`,
+                  `${word2} future`,
+                  `creative ${word1}`,
+                  `digital ${word2}`,
+                  `${word1} trends`,
+                  `${word2} applications`
                 ].map((relatedSearch, index) => (
                   <Link key={index} href={`/search?q=${encodeURIComponent(relatedSearch)}`}>
                     <Badge
