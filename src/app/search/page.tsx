@@ -7,16 +7,10 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { LoadingSpinner } from "@/components/ui/loading-spinner";
 import { Footer } from "@/components/footer";
+import { PAGE_BACKGROUND, CLICKABLE_BADGE } from "@/lib/utils";
+import { generateMockResults } from "@/lib/mock-data";
+import { SearchResult } from "@/lib/types";
 import Link from "next/link";
-
-interface SearchResult {
-  id: string;
-  title: string;
-  url: string;
-  snippet: string;
-  relevance: number;
-  category: string;
-}
 
 function SearchResultsContent() {
   const searchParams = useSearchParams();
@@ -32,53 +26,9 @@ function SearchResultsContent() {
       setIsLoading(true);
       const startTime = Date.now();
 
-      // Simulate API call with mock data
       await new Promise(resolve => setTimeout(resolve, 1500));
 
-      const mockResults: SearchResult[] = [
-        {
-          id: "1",
-          title: `${query} - Exploring the Connection`,
-          url: "https://example.com/connection",
-          snippet: `Discover how ${query} relates to modern trends and innovative applications. This combination reveals unique insights into the intersection of these concepts.`,
-          relevance: 0.95,
-          category: "Analysis"
-        },
-        {
-          id: "2", 
-          title: `${query} in Contemporary Context`,
-          url: "https://example.com/contemporary",
-          snippet: `The intersection of ${query} represents a growing trend in creative industries and technological innovation, offering new perspectives on traditional approaches.`,
-          relevance: 0.88,
-          category: "Trend"
-        },
-        {
-          id: "3",
-          title: `${query} - A New Perspective`,
-          url: "https://example.com/perspective", 
-          snippet: `How ${query} challenges traditional boundaries and creates new opportunities for exploration and discovery across various domains.`,
-          relevance: 0.82,
-          category: "Innovation"
-        },
-        {
-          id: "4",
-          title: `${query} Applications and Use Cases`,
-          url: "https://example.com/applications",
-          snippet: `Practical applications of ${query} across various industries and domains, from technology to creative arts and beyond.`,
-          relevance: 0.78,
-          category: "Applications"
-        },
-        {
-          id: "5",
-          title: `${query} - Future Implications`,
-          url: "https://example.com/future",
-          snippet: `Exploring the future implications of ${query} and how this combination might shape upcoming trends and developments.`,
-          relevance: 0.75,
-          category: "Future"
-        }
-      ];
-
-      setResults(mockResults);
+      setResults(generateMockResults(query));
       setSearchTime(Date.now() - startTime);
       setIsLoading(false);
     };
@@ -89,7 +39,7 @@ function SearchResultsContent() {
   const words = query.split(" ");
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-50 to-slate-100 dark:from-slate-900 dark:to-slate-800">
+    <div className={PAGE_BACKGROUND}>
       <div className="container mx-auto px-4 py-8">
         {/* Header */}
         <div className="mb-8">
@@ -203,7 +153,7 @@ function SearchResultsContent() {
                   <Link key={index} href={`/search?q=${encodeURIComponent(relatedSearch)}`}>
                     <Badge
                       variant="outline"
-                      className="cursor-pointer hover:bg-slate-100 dark:hover:bg-slate-700"
+                      className={CLICKABLE_BADGE}
                     >
                       {relatedSearch}
                     </Badge>
@@ -223,7 +173,7 @@ function SearchResultsContent() {
 export default function SearchResults() {
   return (
     <Suspense fallback={
-      <div className="min-h-screen bg-gradient-to-br from-slate-50 to-slate-100 dark:from-slate-900 dark:to-slate-800 flex items-center justify-center">
+      <div className={`${PAGE_BACKGROUND} flex items-center justify-center`}>
         <LoadingSpinner size="lg" />
       </div>
     }>

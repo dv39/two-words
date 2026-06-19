@@ -6,6 +6,7 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Footer } from "@/components/footer";
+import { countWords, PAGE_BACKGROUND, CLICKABLE_BADGE } from "@/lib/utils";
 
 export default function Home() {
   const [searchQuery, setSearchQuery] = useState("");
@@ -13,10 +14,8 @@ export default function Home() {
   const [searchHistory, setSearchHistory] = useState<string[]>([]);
   const [isSearching, setIsSearching] = useState(false);
 
-  // Count words in real-time
   useEffect(() => {
-    const words = searchQuery.trim().split(/\s+/).filter(word => word.length > 0);
-    setWordCount(words.length);
+    setWordCount(countWords(searchQuery));
   }, [searchQuery]);
 
   const handleSearch = async () => {
@@ -42,7 +41,7 @@ export default function Home() {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-50 to-slate-100 dark:from-slate-900 dark:to-slate-800">
+    <div className={PAGE_BACKGROUND}>
       <div className="container mx-auto px-4 py-8">
         {/* Header */}
         <div className="text-center mb-12">
@@ -105,7 +104,7 @@ export default function Home() {
                   <Badge
                     key={index}
                     variant="outline"
-                    className="cursor-pointer hover:bg-slate-100 dark:hover:bg-slate-700"
+                    className={CLICKABLE_BADGE}
                     onClick={() => handleWordClick(search)}
                   >
                     {search}
@@ -134,7 +133,7 @@ export default function Home() {
                 <Badge
                   key={index}
                   variant="outline"
-                  className="cursor-pointer hover:bg-slate-100 dark:hover:bg-slate-700 text-center"
+                  className={`${CLICKABLE_BADGE} text-center`}
                   onClick={() => handleWordClick(example)}
                 >
                   {example}
